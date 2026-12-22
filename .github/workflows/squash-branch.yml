@@ -1,0 +1,30 @@
+name: squash-branch
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        required: true
+        default: ethpq-t1-mcdiarmid
+      base:
+        required: true
+        default: research
+permissions:
+  contents: write
+jobs:
+  squash:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          fetch-depth: 0
+      - name: Squash branch onto base
+        run: |
+          git config user.name "raselinda"
+          git config user.email "raselinda@users.noreply.github.com"
+          git fetch origin "${{ inputs.base }}"
+          git reset --soft "origin/${{ inputs.base }}"
+          git status --short
+          git commit -m "Add t1-mcdiarmid-two-sided-exact-frontier submission"
+          git push --force origin "HEAD:${{ inputs.branch }}"
+          git log --oneline -3
